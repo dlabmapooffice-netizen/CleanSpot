@@ -80,22 +80,31 @@ export const ReportMap: React.FC<ReportMapProps> = ({
     if (!mapContainerRef.current) return;
 
     if (!mapInstanceRef.current) {
-      const map = L.map(mapContainerRef.current, {
-        center: [37.545, 126.98],
-        zoom: 12,
-        zoomControl: false,
-        attributionControl: false
-      });
+      // Clear leaflet id if already set on DOM node
+      if ((mapContainerRef.current as unknown as { _leaflet_id?: number })._leaflet_id) {
+        delete (mapContainerRef.current as unknown as { _leaflet_id?: number })._leaflet_id;
+      }
 
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-      }).addTo(map);
+      try {
+        const map = L.map(mapContainerRef.current, {
+          center: [37.545, 126.98],
+          zoom: 12,
+          zoomControl: false,
+          attributionControl: false
+        });
 
-      L.control.zoom({ position: 'bottomright' }).addTo(map);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+        }).addTo(map);
 
-      const markersGroup = L.layerGroup().addTo(map);
-      markersLayerRef.current = markersGroup;
-      mapInstanceRef.current = map;
+        L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+        const markersGroup = L.layerGroup().addTo(map);
+        markersLayerRef.current = markersGroup;
+        mapInstanceRef.current = map;
+      } catch (err) {
+        console.warn('Error initializing Leaflet in ReportMap:', err);
+      }
     }
 
     const timer = setTimeout(() => {
@@ -104,6 +113,10 @@ export const ReportMap: React.FC<ReportMapProps> = ({
 
     return () => {
       clearTimeout(timer);
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+      }
     };
   }, []);
 
@@ -196,7 +209,7 @@ export const ReportMap: React.FC<ReportMapProps> = ({
   const categoriesList = Object.keys(POLLUTION_CATEGORIES) as PollutionCategoryType[];
 
   return (
-    <div className="relative w-full h-full min-h-[480px] flex flex-col rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shadow-inner" id="pollution-map-container">
+    <div className="relative w-full h-full flex-1 min-h-0 flex flex-col rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shadow-inner" id="pollution-map-container">
       
       {/* Top Severity Risk Level Filter Bar */}
       <div className="absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between gap-1.5 overflow-x-auto pb-1 scrollbar-none no-scrollbar">

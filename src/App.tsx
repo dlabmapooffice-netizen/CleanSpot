@@ -7,7 +7,6 @@ import { ReportList } from './components/ReportList';
 import { StatsView } from './components/StatsView';
 import { ReportFormModal } from './components/ReportForm/ReportFormModal';
 import { ReportDetailModal } from './components/ReportDetailModal';
-import { SupabaseStatusModal } from './components/SupabaseStatusModal';
 import { ReportItem } from './types';
 import { INITIAL_REPORTS } from './data/mockReports';
 import { fetchReportsFromSupabase } from './lib/supabase';
@@ -21,10 +20,7 @@ import {
   RotateCcw,
   CheckCircle2,
   Info,
-  Layers,
-  Database,
-  Cloud,
-  RefreshCw
+  Layers
 } from 'lucide-react';
 
 const STORAGE_KEY_REPORTS = 'clean_spot_reports_v2';
@@ -43,10 +39,6 @@ export default function App() {
     }
     return INITIAL_REPORTS;
   });
-
-  const [isSupabaseOnline, setIsSupabaseOnline] = useState<boolean>(false);
-  const [isLoadingFromDb, setIsLoadingFromDb] = useState<boolean>(false);
-  const [isSupabaseModalOpen, setIsSupabaseModalOpen] = useState<boolean>(false);
 
   // Track reports authored by current user
   const [myReportIds, setMyReportIds] = useState<string[]>(() => {
@@ -71,22 +63,15 @@ export default function App() {
   const [isReportFormOpen, setIsReportFormOpen] = useState(false);
   const [selectedReportForDetail, setSelectedReportForDetail] = useState<ReportItem | null>(null);
 
-  // Supabase Sync Function
+  // Background Supabase Sync Function
   const loadReportsFromSupabase = useCallback(async () => {
-    setIsLoadingFromDb(true);
     const result = await fetchReportsFromSupabase();
-    if (result.isOnline && result.data.length > 0) {
+    if (result.isOnline && result.data && result.data.length > 0) {
       setReports(result.data);
-      setIsSupabaseOnline(true);
-    } else if (result.isOnline) {
-      setIsSupabaseOnline(true);
-    } else {
-      setIsSupabaseOnline(false);
     }
-    setIsLoadingFromDb(false);
   }, []);
 
-  // Initial Load from Supabase
+  // Initial Load from Supabase in background
   useEffect(() => {
     loadReportsFromSupabase();
   }, [loadReportsFromSupabase]);
@@ -123,8 +108,8 @@ export default function App() {
       <div className="absolute top-1/4 -left-20 w-80 h-80 bg-emerald-600/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 -right-20 w-80 h-80 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Top Desktop Controls Toolbar */}
-      <header className="w-full max-w-4xl py-3 px-4 flex flex-wrap items-center justify-between gap-3 text-xs z-30 shrink-0">
+      {/* Top Desktop Controls Toolbar (Only shown on Desktop/Tablet preview) */}
+      <header className="hidden sm:flex w-full max-w-4xl py-3 px-4 flex-wrap items-center justify-between gap-3 text-xs z-30 shrink-0">
         <div className="flex items-center gap-2">
           <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
           <span className="font-extrabold tracking-tight text-white flex items-center gap-1.5">
@@ -133,25 +118,6 @@ export default function App() {
           <span className="hidden sm:inline-block bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">
             9:16 비율
           </span>
-
-          {/* Supabase Connection Status Badge */}
-          <button
-            type="button"
-            onClick={() => setIsSupabaseModalOpen(true)}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border transition-all ${
-              isSupabaseOnline
-                ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40 hover:bg-emerald-900'
-                : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
-            }`}
-          >
-            <Database className="w-3 h-3 text-emerald-400" />
-            <span>Supabase 연동</span>
-            {isLoadingFromDb ? (
-              <RefreshCw className="w-2.5 h-2.5 animate-spin text-emerald-300" />
-            ) : (
-              <span className={`w-1.5 h-1.5 rounded-full ${isSupabaseOnline ? 'bg-emerald-400' : 'bg-amber-400'}`} />
-            )}
-          </button>
         </div>
 
         {/* View Mode Switcher */}
@@ -197,19 +163,21 @@ export default function App() {
       </header>
 
       {/* 9:16 Mobile Device Container */}
-      <main className="flex-1 w-full flex items-center justify-center p-0 sm:p-4 z-20">
+      <main className="flex-1 w-full h-[100dvh] sm:h-auto flex items-center justify-center p-0 sm:p-4 z-20 overflow-hidden">
         <div
-          className={`relative bg-white text-slate-900 transition-all duration-300 flex flex-col overflow-hidden ${
+          className={`relative bg-white text-slate-900 transition-all duration-300 flex flex-col overflow-hidden w-full h-[100dvh] ${
             viewMode === 'frame-9-16'
-              ? 'w-full max-w-[412px] h-[100dvh] sm:h-[840px] sm:max-h-[calc(100vh-80px)] sm:rounded-[46px] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7),0_0_0_12px_#1e293b,0_0_0_14px_#334155] border-4 border-slate-950'
+              ? 'sm:max-w-[412px] sm:h-[840px] sm:max-h-[calc(100vh-80px)] sm:rounded-[46px] sm:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7),0_0_0_12px_#1e293b,0_0_0_14px_#334155] sm:border-4 sm:border-slate-950'
               : viewMode === 'frameless-9-16'
-              ? 'w-full max-w-[412px] h-[100dvh] sm:h-[840px] sm:max-h-[calc(100vh-80px)] sm:rounded-3xl shadow-2xl border border-slate-700'
-              : 'w-full max-w-4xl h-[100dvh] sm:h-[88vh] sm:rounded-3xl shadow-2xl border border-slate-700'
+              ? 'sm:max-w-[412px] sm:h-[840px] sm:max-h-[calc(100vh-80px)] sm:rounded-3xl sm:shadow-2xl sm:border sm:border-slate-700'
+              : 'sm:max-w-4xl sm:h-[88vh] sm:rounded-3xl sm:shadow-2xl sm:border sm:border-slate-700'
           }`}
           id="mobile-phone-viewport"
         >
-          {/* Mobile Top Status Bar (Clock, 5G, Wi-Fi, Battery, Dynamic Island) */}
-          <MobileStatusBar />
+          {/* Mobile Top Status Bar (Only on Desktop simulated frame) */}
+          <div className="hidden sm:block">
+            <MobileStatusBar />
+          </div>
 
           {/* Mobile App Header (Brand, 128 Hotline, Quick Report) */}
           <MobileHeader
@@ -218,11 +186,11 @@ export default function App() {
           />
 
           {/* Main Scrollable View Area */}
-          <div className="flex-1 overflow-y-auto bg-slate-50 relative flex flex-col">
+          <div className="flex-1 min-h-0 overflow-y-auto bg-slate-50 relative flex flex-col pb-2">
             
             {/* TAB 1: 오염 지도 (Map View) */}
             {activeTab === 'map' && (
-              <div className="flex-1 flex flex-col p-2 h-full min-h-[480px]">
+              <div className="flex-1 min-h-0 flex flex-col p-1.5 h-full">
                 <ReportMap
                   reports={reports}
                   onSelectReport={(report) => setSelectedReportForDetail(report)}
@@ -335,13 +303,6 @@ export default function App() {
       <ReportDetailModal
         report={selectedReportForDetail}
         onClose={() => setSelectedReportForDetail(null)}
-      />
-
-      <SupabaseStatusModal
-        isOpen={isSupabaseModalOpen}
-        onClose={() => setIsSupabaseModalOpen(false)}
-        isOnline={isSupabaseOnline}
-        onRefresh={loadReportsFromSupabase}
       />
     </div>
   );

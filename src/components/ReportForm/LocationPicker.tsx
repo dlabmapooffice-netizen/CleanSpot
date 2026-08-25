@@ -36,7 +36,18 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({ location, onChan
   useEffect(() => {
     if (!mapContainerRef.current) return;
 
-    if (!mapInstanceRef.current) {
+    // Cleanup any existing leaflet instance on this DOM container
+    if (mapInstanceRef.current) {
+      mapInstanceRef.current.remove();
+      mapInstanceRef.current = null;
+    }
+
+    try {
+      // Clear leaflet id if already set on DOM node
+      if ((mapContainerRef.current as unknown as { _leaflet_id?: number })._leaflet_id) {
+        delete (mapContainerRef.current as unknown as { _leaflet_id?: number })._leaflet_id;
+      }
+
       const map = L.map(mapContainerRef.current, {
         center: [location.lat || 37.5665, location.lng || 126.9780],
         zoom: 15,
@@ -99,6 +110,8 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({ location, onChan
       });
 
       mapInstanceRef.current = map;
+    } catch (err) {
+      console.warn('Error initializing Leaflet in LocationPicker:', err);
     }
 
     const timer = setTimeout(() => {
@@ -107,6 +120,10 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({ location, onChan
 
     return () => {
       clearTimeout(timer);
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+      }
     };
   }, []);
 

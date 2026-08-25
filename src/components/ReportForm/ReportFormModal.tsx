@@ -63,6 +63,7 @@ export const ReportFormModal: React.FC<ReportFormModalProps> = ({
   // Submission State
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedReport, setSubmittedReport] = useState<ReportItem | null>(null);
+  const [uploadStatusMsg, setUploadStatusMsg] = useState<string>('');
 
   if (!isOpen) return null;
 
@@ -109,14 +110,12 @@ export const ReportFormModal: React.FC<ReportFormModalProps> = ({
     setCurrentStep((prev) => Math.max(prev - 1, 1));
   };
 
-  const [uploadStatusMsg, setUploadStatusMsg] = useState<string>('');
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateStep(4)) return;
 
     setIsSubmitting(true);
-    setUploadStatusMsg('사진 및 신고 정보를 Supabase 클라우드에 업로드 중...');
+    setUploadStatusMsg('사진 및 신고 정보를 안전하게 업로드 중...');
 
     const reportId = `rep-${Date.now()}`;
 
@@ -196,14 +195,14 @@ export const ReportFormModal: React.FC<ReportFormModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-200 p-0 sm:p-4">
-      <div className="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[88vh] animate-in slide-in-from-bottom-5 duration-200">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/70 backdrop-blur-xs p-0 sm:p-4 overflow-hidden">
+      <div className="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden flex flex-col h-[90dvh] sm:h-auto sm:max-h-[88vh] relative">
         
         {/* Mobile Pull-down handle */}
-        <div className="w-12 h-1 bg-slate-300 rounded-full mx-auto mt-2.5 mb-1 sm:hidden" />
+        <div className="w-12 h-1 bg-slate-300 rounded-full mx-auto mt-2.5 mb-1 sm:hidden shrink-0" />
 
         {/* Header */}
-        <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-slate-100 bg-slate-50/70 shrink-0">
+        <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-slate-100 bg-slate-50/80 shrink-0">
           <div>
             <span className="text-[10px] font-bold tracking-wider text-emerald-700 uppercase bg-emerald-100 px-2 py-0.5 rounded-full">
               {submittedReport ? '접수 완료' : `단계 ${currentStep} / 4`}
@@ -215,7 +214,7 @@ export const ReportFormModal: React.FC<ReportFormModalProps> = ({
           <button
             onClick={resetAndClose}
             aria-label="닫기"
-            className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-full transition-colors"
+            className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-full transition-colors cursor-pointer"
             id="close-modal-btn"
           >
             <X className="w-5 h-5" />
@@ -223,7 +222,7 @@ export const ReportFormModal: React.FC<ReportFormModalProps> = ({
         </div>
 
         {/* Content Body */}
-        <div className="p-4 overflow-y-auto flex-1 text-xs">
+        <div className="p-4 overflow-y-auto flex-1 min-h-0 text-xs">
           {submittedReport ? (
             /* Success Receipt Screen */
             <div className="space-y-4 text-center py-2" id="submission-success-receipt">
@@ -241,7 +240,7 @@ export const ReportFormModal: React.FC<ReportFormModalProps> = ({
               </div>
 
               {/* Receipt Summary Card */}
-              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-left space-y-2.5 shadow-2xs">
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-left space-y-2.5 shadow-xs">
                 <div className="flex justify-between items-center pb-2 border-b border-slate-200">
                   <span className="text-[11px] text-slate-500 font-medium">신고 접수번호</span>
                   <span className="text-[11px] font-mono font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
@@ -283,7 +282,7 @@ export const ReportFormModal: React.FC<ReportFormModalProps> = ({
                   type="button"
                   id="view-on-map-success-btn"
                   onClick={resetAndClose}
-                  className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow-md transition-all"
+                  className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow-md transition-all cursor-pointer"
                 >
                   지도에서 내 제보 확인하기
                 </button>
@@ -338,7 +337,7 @@ export const ReportFormModal: React.FC<ReportFormModalProps> = ({
 
               {/* Step 1: Image Uploader */}
               {currentStep === 1 && (
-                <div className="animate-in fade-in slide-in-from-right-4 duration-200">
+                <div className="transition-opacity duration-150">
                   <ImageUploader
                     images={images}
                     onChange={(newImages) => {
@@ -354,7 +353,7 @@ export const ReportFormModal: React.FC<ReportFormModalProps> = ({
 
               {/* Step 2: Location Picker */}
               {currentStep === 2 && (
-                <div className="animate-in fade-in slide-in-from-right-4 duration-200">
+                <div className="transition-opacity duration-150">
                   <LocationPicker
                     location={location}
                     onChange={(loc) => {
@@ -370,7 +369,7 @@ export const ReportFormModal: React.FC<ReportFormModalProps> = ({
 
               {/* Step 3: Category & Severity Selector */}
               {currentStep === 3 && (
-                <div className="animate-in fade-in slide-in-from-right-4 duration-200">
+                <div className="transition-opacity duration-150">
                   <CategorySelector
                     category={category}
                     severity={severity}
@@ -382,7 +381,7 @@ export const ReportFormModal: React.FC<ReportFormModalProps> = ({
 
               {/* Step 4: Content Writer */}
               {currentStep === 4 && (
-                <div className="animate-in fade-in slide-in-from-right-4 duration-200">
+                <div className="transition-opacity duration-150">
                   <ContentWriter
                     title={title}
                     content={content}
@@ -420,7 +419,7 @@ export const ReportFormModal: React.FC<ReportFormModalProps> = ({
                   <button
                     type="button"
                     onClick={handlePrev}
-                    className="flex items-center gap-1 px-3 py-2 text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-semibold transition-colors"
+                    className="flex items-center gap-1 px-3 py-2 text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
                   </button>
@@ -428,7 +427,7 @@ export const ReportFormModal: React.FC<ReportFormModalProps> = ({
                   <button
                     type="button"
                     onClick={resetAndClose}
-                    className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
+                    className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
                     aria-label="취소"
                   >
                     <X className="w-4 h-4" />
@@ -440,7 +439,7 @@ export const ReportFormModal: React.FC<ReportFormModalProps> = ({
                     type="button"
                     id="step-next-btn"
                     onClick={handleNext}
-                    className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-600/20 transition-all ml-auto"
+                    className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-600/20 transition-all ml-auto cursor-pointer"
                   >
                     <span>다음</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -450,7 +449,7 @@ export const ReportFormModal: React.FC<ReportFormModalProps> = ({
                     type="submit"
                     id="submit-final-report-btn"
                     disabled={isSubmitting}
-                    className="flex items-center gap-1.5 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-600/25 transition-all disabled:opacity-50 ml-auto"
+                    className="flex items-center gap-1.5 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-600/25 transition-all disabled:opacity-50 ml-auto cursor-pointer"
                   >
                     {isSubmitting ? (
                       '전송 중...'
